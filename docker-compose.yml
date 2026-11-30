@@ -1,0 +1,83 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: rendezvenykezelo-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: diplomamunka
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - arena_net
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: rendezvenykezelo-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - arena_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: rendezvenykezelo-backend
+    container_name: rendezvenykezelo-backend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      MONGO_URI: mongodb://mongo:27017/diplomamunka
+      REDIS_URL: redis://redis:6379
+      CORS_ORIGIN: http://localhost:8080
+      JWT_SECRET: cserezd-le-eros-titkos-kulcsra
+    volumes:
+      - backend_uploads:/app/uploads
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - arena_net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: rendezvenykezelo-frontend
+    container_name: rendezvenykezelo-frontend
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    networks:
+      - arena_net
+
+volumes:
+  mongo_data:
+  redis_data:
+  backend_uploads:
+
+networks:
+  arena_net:
+    driver: bridge
