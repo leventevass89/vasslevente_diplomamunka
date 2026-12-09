@@ -53,6 +53,26 @@ A rendszer kipróbálásához az alábbi előre létrehozott fiókok használhat
 | Rendezvényszervező | `rendezveny.robert@gmail.com` | `Rendezveny3456` |
 | Admin | `admin@test.com` | `Admin12345` |
 
+
+## Folyamatok, megfigyelhetőség és DevOps-dokumentáció
+
+* **Főbb felhasználói folyamatok:**
+  1. Felhasználói regisztráció / bejelentkezés és szerepkör-alapú elérés (`Felhasználó`, `Rendezvényszervező`, `Admin`) a webes felületen (`http://localhost:8080`).
+  2. Rendezvények böngészése és kezelése a frontend és a backend API (`http://localhost:3000`) segítségével.
+  3. **Hiba- és helyreállítási útvonal:** hibás vagy nem kívánt kiadás (`1.0.1`) esetén visszaállítás (`rollback`) az ellenőrzött `1.0.0` verzióra (`APP_VERSION=1.0.0 docker compose up -d --no-deps backend frontend`) és az `/api/health` végpont ellenőrzése.
+* **Megfigyelhetőség és tesztelés:**
+  * Egészségellenőrzés: `GET http://localhost:3000/api/health`
+  * Metrikák: `GET http://localhost:3000/metrics`
+  * Backend füstteszt: `cd backend && npm run build && npm test`
+* **Kapcsolódó dokumentáció és bizonyítékok:**
+  * [DevOps és üzemeltetési áttekintés](docs/devops-overview.md)
+  * [Megfigyelhetőség, SLI/SLO és üzemeltetési futáskönyv](docs/slo-and-runbook.md)
+  * [Rollback tesztbizonyíték](docs/rollback-evidence.log)
+  * [AI-támogatott munkafolyamat szakmai ellenőrzése](docs/ai-workflow.md)
+  * CI workflow (build, füstteszt, Trivy, CycloneDX SBOM): `.github/workflows/ci.yml`
+
+
+
 ## Architektúra és megjegyzések
 
 * **Szolgáltatások:** `mongo` (`mongo:7`), `redis` (`redis:7-alpine`), `backend` (`./backend/Dockerfile`), `frontend` (`./frontend/Dockerfile`).
