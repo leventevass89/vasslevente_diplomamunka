@@ -1,1 +1,10 @@
+node_modules/
+dist/
+.angular/
+uploads/
 db_mentes/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store

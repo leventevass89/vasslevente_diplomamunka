@@ -6,7 +6,7 @@ services:
     ports:
       - "27017:27017"
     environment:
-      MONGO_INITDB_DATABASE: diplomamunka
+      MONGO_INITDB_DATABASE: ${MONGO_DB:-diplomamunka}
     volumes:
       - mongo_data:/data/db
     networks:
@@ -37,18 +37,18 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    image: rendezvenykezelo-backend
+    image: rendezvenykezelo-backend:${APP_VERSION:-1.0.0}
     container_name: rendezvenykezelo-backend
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "${BACKEND_PORT:-3000}:3000"
     environment:
-      NODE_ENV: production
+      NODE_ENV: ${NODE_ENV:-production}
       PORT: 3000
-      MONGO_URI: mongodb://mongo:27017/diplomamunka
-      REDIS_URL: redis://redis:6379
-      CORS_ORIGIN: http://localhost:8080
-      JWT_SECRET: cserezd-le-eros-titkos-kulcsra
+      MONGO_URI: ${MONGO_URI:-mongodb://mongo:27017/diplomamunka}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET kornyezeti valtozo megadasa kotelezo}
     volumes:
       - backend_uploads:/app/uploads
     depends_on:
@@ -56,6 +56,11 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
     networks:
       - arena_net
 
@@ -63,13 +68,14 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    image: rendezvenykezelo-frontend
+    image: rendezvenykezelo-frontend:${APP_VERSION:-1.0.0}
     container_name: rendezvenykezelo-frontend
     restart: unless-stopped
     ports:
-      - "8080:80"
+      - "${FRONTEND_PORT:-8080}:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     networks:
       - arena_net
 

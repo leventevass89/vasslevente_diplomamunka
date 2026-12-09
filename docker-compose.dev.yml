@@ -1,0 +1,21 @@
+services:
+  mongo:
+    environment:
+      MONGO_INITDB_DATABASE: diplomamunka_dev
+    volumes:
+      - mongo_data_dev:/data/db
+
+  backend:
+    ports:
+      - "3001:3000"
+    environment:
+      NODE_ENV: development
+      MONGO_URI: mongodb://mongo:27017/diplomamunka_dev
+      CORS_ORIGIN: http://localhost:8081
+
+  frontend:
+    ports:
+      - "8081:80"
+
+volumes:
+  mongo_data_dev:
