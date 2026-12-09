@@ -57,6 +57,11 @@ app.use(cors({
 app.use(express.json());
 app.use(cookieParser());
 
+// Egészségügyi végpont (healthcheck)
+app.get('/api/health', (_req, res) => {
+  res.status(200).json({ status: 'ok', uptime: process.uptime() });
+});
+
 // Feltöltött borítóképek statikus kiszolgálása
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 

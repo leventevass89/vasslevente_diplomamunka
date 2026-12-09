@@ -1,0 +1,73 @@
+name: CI - Build, Test, Security & SBOM
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  JWT_SECRET: ci-ephemeral-test-secret-do-not-use-in-prod
+
+jobs:
+  backend-and-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install and build backend
+        working-directory: backend
+        run: |
+          npm ci
+          npm run build
+          npm test
+
+      - name: Install and build frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build Docker images
+        run: |
+          docker compose build --pull
+
+      - name: Run Trivy vulnerability scan on backend image
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: rendezvenykezelo-backend:1.0.0
+          format: 'table'
+          exit-code: '0'
+          severity: 'HIGH,CRITICAL'
+
+      - name: Generate CycloneDX SBOM for backend image
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: rendezvenykezelo-backend:1.0.0
+          format: 'cyclonedx'
+          output: 'sbom-backend.cdx.json'
+
+      - name: Generate CycloneDX SBOM for frontend image
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: rendezvenykezelo-frontend:1.0.0
+          format: 'cyclonedx'
+          output: 'sbom-frontend.cdx.json'
+
+      - name: Upload SBOM artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-reports
+          path: |
+            sbom-backend.cdx.json
+            sbom-frontend.cdx.json
