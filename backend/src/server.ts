@@ -58,6 +58,52 @@ app.use(express.json());
 app.use(cookieParser());
 
 // Egészségügyi végpont (healthcheck)
+
+// Egyszeru megfigyelhetosegi metrikak (Prometheus szoveges formatum)
+let httpRequestsTotal = 0;
+let httpErrorsTotal = 0;
+let httpDurationMsSum = 0;
+
+app.use((req, res, next) => {
+  if (req.path === "/metrics") return next();
+  const start = Date.now();
+  res.on("finish", () => {
+    const duration = Date.now() - start;
+    httpRequestsTotal += 1;
+    httpDurationMsSum += duration;
+    if (res.statusCode >= 500) {
+      httpErrorsTotal += 1;
+    }
+  });
+  next();
+});
+
+app.get("/metrics", (_req, res) => {
+  const avgDurationMs = httpRequestsTotal > 0 ? (httpDurationMsSum / httpRequestsTotal).toFixed(2) : "0.00";
+  const mem = process.memoryUsage();
+  res.set("Content-Type", "text/plain; version=0.0.4; charset=utf-8");
+  res.status(200).send([
+    "# HELP http_requests_total Osszes bejovo HTTP keres (kiveve /metrics)",
+    "# TYPE http_requests_total counter",
+    `http_requests_total ${httpRequestsTotal}`,
+    "# HELP http_5xx_errors_total 5xx szerveroldali hibak szama",
+    "# TYPE http_5xx_errors_total counter",
+    `http_5xx_errors_total ${httpErrorsTotal}`,
+    "# HELP http_request_duration_ms_sum Osszes HTTP keres idotartama ezredmasodpercben",
+    "# TYPE http_request_duration_ms_sum counter",
+    `http_request_duration_ms_sum ${httpDurationMsSum}`,
+    "# HELP http_request_duration_ms_avg Atlagos HTTP valaszido ezredmasodpercben",
+    "# TYPE http_request_duration_ms_avg gauge",
+    `http_request_duration_ms_avg ${avgDurationMs}`,
+    "# HELP process_uptime_seconds Folyamat futasi ideje masodpercben",
+    "# TYPE process_uptime_seconds gauge",
+    `process_uptime_seconds ${process.uptime().toFixed(2)}`,
+    "# HELP process_resident_memory_bytes RSS memoriahasznalat bajtban",
+    "# TYPE process_resident_memory_bytes gauge",
+    `process_resident_memory_bytes ${mem.rss}`
+  ].join("\n") + "\n");
+});
+
 app.get('/api/health', (_req, res) => {
   res.status(200).json({ status: 'ok', uptime: process.uptime() });
 });
