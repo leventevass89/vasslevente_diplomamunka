@@ -1,0 +1,136 @@
+<div class="booking-page">
+  <div class="top-nav">
+    <a routerLink="/" class="back-link">← Vissza a rendezvényekhez</a>
+  </div>
+
+  <div class="loading-box" *ngIf="isLoading">Rendezvény és ülésterv betöltése...</div>
+
+  <div class="error-banner" *ngIf="!isLoading && bookingError && !event">
+    ⚠️ {{ bookingError }}
+  </div>
+
+  <div class="booking-layout" *ngIf="!isLoading && event">
+    <!-- BAL OLDAL: RENDEZVÉNY ADATOK ÉS ÜLÉSTERV -->
+    <div class="main-panel">
+      <div class="event-summary-card">
+        <img
+          *ngIf="event.boritokepUrl"
+          [src]="eventService.getCoverImageUrl(event.boritokepUrl)"
+          [alt]="event.nev"
+          class="event-cover-img"
+        >
+        <span class="badge" [ngClass]="event.allapot.toLowerCase()">{{ event.allapot }}</span>
+        <h1>{{ event.nev }}</h1>
+        <p class="location-info" *ngIf="location">
+          📍 <strong>{{ location.nev }}</strong> – {{ location.cim }}
+        </p>
+        <p class="time-info">
+          🗓️ {{ event.kezdes | date:'yyyy.MM.dd HH:mm' }} – {{ event.befejezes | date:'yyyy.MM.dd HH:mm' }}
+        </p>
+        <p class="desc">{{ event.leiras }}</p>
+      </div>
+
+      <!-- INTERAKTÍV ÜLÉSTERV -->
+      <div class="seating-card" *ngIf="hasSeatingPlan">
+        <div class="seating-header">
+          <h2>💺 Ülőhelyek kiválasztása</h2>
+          <div class="legend">
+            <span class="leg free">Szabad</span>
+            <span class="leg selected">Kiválasztott ({{ selectedSeatIds.length }})</span>
+            <span class="leg occupied">Foglalt</span>
+          </div>
+        </div>
+
+        <div class="stage-bar">SZÍNPAD / ELŐADÓTÉR</div>
+
+        <div class="seats-grid">
+          <button
+            *ngFor="let seat of locationSeats"
+            type="button"
+            class="seat-btn"
+            [class.occupied]="isSeatBooked(seat._id)"
+            [class.selected]="isSeatSelected(seat._id)"
+            [disabled]="isSeatBooked(seat._id)"
+            (click)="toggleSeatSelection(seat)"
+            [title]="isSeatBooked(seat._id) ? 'Foglalt hely' : seat.szektor + ' szektor, ' + seat.sor + '. sor, ' + seat.szek + '. szék'"
+          >
+            <span class="sec">{{ seat.szektor }}</span>
+            <span class="pos">{{ seat.sor }}. sor / {{ seat.szek }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- JOBB OLDAL: KOSÁR ÉS FIZETÉS ÖSSZESÍTŐ -->
+    <aside class="checkout-panel">
+      <h2>🎟️ Jegyvásárlás összesítő</h2>
+
+      <div class="success-alert" *ngIf="bookingMessage">
+        <p>✅ {{ bookingMessage }}</p>
+        <a routerLink="/sajat-jegyek" class="view-tickets-link">Megvásárolt jegyeim megtekintése →</a>
+      </div>
+
+      <div class="error-alert" *ngIf="bookingError">
+        ⚠️ {{ bookingError }}
+      </div>
+
+      <div class="form-group">
+        <label>Jegytípus kiválasztása</label>
+        <select [(ngModel)]="selectedJegytipusId" (ngModelChange)="onTicketTypeChange()">
+          <option
+            *ngFor="let jt of event.jegytipusok"
+            [value]="jt._id"
+            [disabled]="jt.elerhetoDarabszam < 1"
+          >
+            {{ jt.megnevezes }} – {{ jt.ar | currency:'HUF':'symbol':'1.0-0' }} ({{ jt.elerhetoDarabszam }} db szabad)
+          </option>
+        </select>
+      </div>
+
+      <!-- Csak állóhelyes (ülésrend nélküli) helyszínnél jelenik meg -->
+      <div class="form-group" *ngIf="!hasSeatingPlan">
+        <label>Jegyek darabszáma (max. 10 db)</label>
+        <input
+          type="number"
+          [(ngModel)]="ticketQuantity"
+          min="1"
+          [max]="selectedTicketType?.elerhetoDarabszam || 10"
+        >
+      </div>
+
+      <!-- Kiválasztott ülőhelyek listája -->
+      <div class="selected-seats-list" *ngIf="hasSeatingPlan">
+        <h3>Kiválasztott ülőhelyek ({{ selectedSeatIds.length }} db):</h3>
+        <p class="empty-hint" *ngIf="selectedSeatIds.length === 0">
+          Kattints a szabad ülőhelyekre a bal oldali nézőtéren!
+        </p>
+        <ul *ngIf="selectedSeatIds.length > 0">
+          <li *ngFor="let sId of selectedSeatIds">
+            <span>{{ getSeatLabel(sId) }}</span>
+            <span class="unit-price">{{ selectedTicketType?.ar | currency:'HUF':'symbol':'1.0-0' }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="price-box">
+        <div class="row">
+          <span>Mennyiség:</span>
+          <strong>{{ effectiveTicketQuantity }} db</strong>
+        </div>
+        <div class="row total">
+          <span>Fizetendő végösszeg:</span>
+          <strong>{{ totalBookingPrice | currency:'HUF':'symbol':'1.0-0' }}</strong>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="pay-btn"
+        [disabled]="isBuying || event.allapot !== 'AKTIV' || !selectedJegytipusId || effectiveTicketQuantity < 1"
+        (click)="confirmBooking()"
+      >
+        {{ isBuying ? 'Tranzakció feldolgozása...' : '💳 Vásárlás véglegesítése' }}
+      </button>
+    </aside>
+  </div>
+</div>

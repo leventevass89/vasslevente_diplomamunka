@@ -1,0 +1,114 @@
+<div class="create-event-page">
+  <section class="hero-section">
+    <div class="hero-watermark" aria-hidden="true">ÚJ ESEMÉNY</div>
+    <h1>Új rendezvény létrehozása</h1>
+    <p class="hero-subtitle">Állítsd be az esemény adatait, borítóképét és jegytípusait</p>
+  </section>
+
+  <div class="create-event-container">
+    <div class="error-banner" *ngIf="errorMessage">
+      ⚠️ {{ errorMessage }}
+    </div>
+
+    <form (ngSubmit)="onSubmit()">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Rendezvény neve *</label>
+          <input type="text" [(ngModel)]="nev" name="nev" placeholder="pl. Tavaszi Egyetemi Fesztivál" required>
+        </div>
+
+        <div class="form-group">
+          <label>Állapot *</label>
+          <select [(ngModel)]="allapot" name="allapot">
+            <option value="AKTIV">AKTIV (Publikus, jegyek válthatók)</option>
+            <option value="INAKTIV">INAKTIV (Rejtett / Tervezet)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Helyszín kiválasztása *</label>
+        <select [(ngModel)]="selectedHelyszinId" name="helyszinId" required>
+          <option value="" disabled>-- Válassz helyszínt --</option>
+          <option *ngFor="let loc of locations" [value]="loc._id">
+            {{ loc.nev }} ({{ loc.cim }} – max. {{ loc.kapacitas }} fő)
+          </option>
+        </select>
+      </div>
+
+      <div class="location-preview" *ngIf="selectedLocation">
+        📍 Kiválasztott helyszín: <strong>{{ selectedLocation.nev }}</strong> ({{ selectedLocation.cim }}) |
+        Maximális kapacitás: <strong>{{ selectedLocation.kapacitas }} fő</strong> |
+        Konfigurált székek: <strong>{{ selectedLocation.helyek?.length || 0 }} db</strong>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Kezdés időpontja *</label>
+          <input type="datetime-local" [(ngModel)]="kezdes" name="kezdes" required>
+        </div>
+
+        <div class="form-group">
+          <label>Befejezés időpontja *</label>
+          <input type="datetime-local" [(ngModel)]="befejezes" name="befejezes" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Részletes leírás *</label>
+        <textarea [(ngModel)]="leiras" name="leiras" rows="4" placeholder="Program, fellépők, tudnivalók..." required></textarea>
+      </div>
+
+      <!-- BORÍTÓKÉP FELTÖLTÉSE -->
+      <div class="form-group">
+        <label>Borítókép (opcionális, max. 5 MB – JPG, PNG, WEBP)</label>
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          (change)="onFileSelected($event)"
+        >
+        <div *ngIf="coverPreviewUrl" class="cover-preview-box">
+          <img
+            [src]="coverPreviewUrl"
+            alt="Borítókép előnézet"
+          >
+          <button
+            type="button"
+            class="remove-cover-btn"
+            (click)="removeSelectedFile()"
+          >
+            ✖ Kép eltávolítása
+          </button>
+        </div>
+      </div>
+
+      <!-- JEGYTÍPUSOK -->
+      <div class="tickets-section">
+        <div class="tickets-header">
+          <h3>
+            Jegytípusok (Összesen: {{ totalTicketsCount }} / {{ selectedLocation?.kapacitas || '?' }} db)
+          </h3>
+          <button type="button" class="add-ticket-btn" (click)="addTicketType()">➕ Új jegytípus</button>
+        </div>
+
+        <div class="ticket-labels">
+          <span>Megnevezés</span>
+          <span>Ár (Ft)</span>
+          <span>Darabszám</span>
+          <span></span>
+        </div>
+
+        <div class="ticket-row" *ngFor="let jt of jegytipusok; let i = index">
+          <input type="text" [(ngModel)]="jt.megnevezes" [name]="'jt_nev_' + i" placeholder="pl. Normál / VIP" required>
+          <input type="number" [(ngModel)]="jt.ar" [name]="'jt_ar_' + i" min="0" placeholder="Ft" required>
+          <input type="number" [(ngModel)]="jt.darabszam" [name]="'jt_db_' + i" min="1" placeholder="Db" required>
+          <button type="button" class="remove-btn" (click)="removeTicketType(i)" *ngIf="jegytipusok.length > 1" title="Jegytípus törlése">✖</button>
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Mentés folyamatban...' : '🎉 Rendezvény létrehozása' }}
+      </button>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,66 @@
+<div class="locations-page">
+  <!-- HERO SZEKCIÓ -->
+  <section class="hero-section">
+    <div class="hero-watermark" aria-hidden="true">HELYSZÍNEK</div>
+    <h1>Rendezvényhelyszínek ({{ locations?.length || 0 }})</h1>
+    <p class="hero-subtitle">
+      Ismerd meg helyszíneinket, azok befogadóképességét és interaktív nézőtéri üléstervét.
+    </p>
+  </section>
+
+  <!-- HELYSZÍNEK LISTÁJA -->
+  <div class="locations-wrapper">
+    <div class="location-container" *ngFor="let loc of locations">
+      <div class="header">
+        <div class="header-top">
+          <div>
+            <p class="address">📍 {{ loc?.cim }}</p>
+            <h2>{{ loc?.nev }}</h2>
+          </div>
+
+          <div class="admin-actions" *ngIf="canManageLocation(loc)">
+            <button type="button" class="edit-btn" (click)="goToEdit(loc)">✏️ Szerkesztés</button>
+            <button type="button" class="delete-btn" (click)="deleteLocation(loc._id)">🗑️ Törlés</button>
+          </div>
+        </div>
+
+        <div class="capacity-badges">
+          <span class="cap-pill">
+            👥 Összkapacitás: <strong>{{ loc?.kapacitas }} fő</strong>
+          </span>
+          <span class="cap-pill">
+            💺 Konfigurált székek: <strong>{{ loc?.helyek?.length || 0 }} db</strong>
+          </span>
+        </div>
+      </div>
+
+      <!-- ÜLÉSTERV (Demó nézet) -->
+      <div class="seating-chart" *ngIf="loc?.helyek && loc.helyek.length > 0">
+        <h3>Székek választása (Interaktív nézőtér előnézet)</h3>
+        <div class="stage">SZÍNPAD</div>
+
+        <div class="seats-grid">
+          <button
+            *ngFor="let seat of loc.helyek"
+            type="button"
+            class="seat-btn"
+            [class.selected]="(selectedSeat?._id && seat?._id && selectedSeat?._id === seat?._id) || (selectedSeat === seat)"
+            (click)="selectSeat(seat)"
+          >
+            <span class="sector">{{ seat?.szektor }}</span>
+            <span class="seat-num">S{{ seat?.sor }}/SZ{{ seat?.szek }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="selection-info" *ngIf="selectedSeat && loc?.helyek?.includes(selectedSeat)">
+        <h4>🎟️ Kiválasztott ülőhely:</h4>
+        <p>
+          Szektor: <strong>{{ selectedSeat?.szektor }}</strong> |
+          Sor: <strong>{{ selectedSeat?.sor }}</strong> |
+          Szék: <strong>{{ selectedSeat?.szek }}</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

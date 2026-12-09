@@ -1,0 +1,34 @@
+<div class="users-page">
+  <section class="hero-section">
+    <div class="hero-watermark" aria-hidden="true">ADMIN</div>
+    <h1>Felhasználók Kezelése</h1>
+    <p class="hero-subtitle">Regisztrált fiókok, szerepkörök és csatlakozási időpontok áttekintése</p>
+  </section>
+
+  <div class="user-list-container">
+    <div class="table-wrap">
+      <table class="user-table">
+        <thead>
+          <tr>
+            <th>Név</th>
+            <th>Email</th>
+            <th>Szerepkör</th>
+            <th>Regisztráció Dátuma</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of users">
+            <td><strong>{{ user.nev }}</strong></td>
+            <td class="email-cell">{{ user.email }}</td>
+            <td>
+              <span class="role-badge" [ngClass]="user.szerepkor.toLowerCase()">
+                {{ user.szerepkor }}
+              </span>
+            </td>
+            <td class="date-cell">{{ user.regisztracioIdeje | date:'yyyy.MM.dd HH:mm' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

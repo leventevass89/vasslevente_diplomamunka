@@ -1,0 +1,90 @@
+<div class="profile-page" *ngIf="user">
+  <section class="hero-section">
+    <div class="hero-watermark" aria-hidden="true">PROFIL</div>
+    <h1>Saját Profil</h1>
+    <p class="hero-subtitle">Fiókadatok megtekintése és biztonsági beállítások módosítása</p>
+  </section>
+
+  <div class="profile-container">
+    <div class="profile-card">
+      <div class="profile-header">
+        <div class="avatar">{{ user.nev.charAt(0).toUpperCase() }}</div>
+        <div class="user-meta">
+          <h2>{{ user.nev }}</h2>
+          <span class="role-badge" [ngClass]="user.szerepkor.toLowerCase()">{{ user.szerepkor }}</span>
+        </div>
+      </div>
+
+      <div class="alert success" *ngIf="successMessage">✅ {{ successMessage }}</div>
+      <div class="alert error" *ngIf="errorMessage">⚠️ {{ errorMessage }}</div>
+
+      <!-- MEGTEKINTŐ NÉZET -->
+      <div class="info-section" *ngIf="!isEditing">
+        <div class="info-row">
+          <span class="label">Teljes név</span>
+          <span class="value">{{ user.nev }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Email cím</span>
+          <span class="value">{{ user.email }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Szerepkör</span>
+          <span class="value">{{ user.szerepkor }}</span>
+        </div>
+        <div class="info-row" *ngIf="user.regisztracioIdeje">
+          <span class="label">Regisztráció ideje</span>
+          <span class="value">{{ user.regisztracioIdeje | date:'yyyy.MM.dd HH:mm' }}</span>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="edit-btn" (click)="startEdit()">✏️ Adatok / jelszó módosítása</button>
+          <button type="button" class="logout-btn" (click)="logout()">🚪 Kijelentkezés</button>
+        </div>
+      </div>
+
+      <!-- SZERKESZTŐ NÉZET -->
+      <form class="edit-section" *ngIf="isEditing" (ngSubmit)="saveProfile()">
+        <h3>Alapadatok</h3>
+        <div class="form-group">
+          <label>Teljes név *</label>
+          <input type="text" [(ngModel)]="editNev" name="editNev" required>
+        </div>
+
+        <div class="form-group">
+          <label>Email cím *</label>
+          <input type="email" [(ngModel)]="editEmail" name="editEmail" required>
+        </div>
+
+        <hr class="divider">
+
+        <h3>Jelszó módosítása (opcionális)</h3>
+        <p class="hint">Hagyd üresen, ha nem szeretnéd megváltoztatni a jelszavad.</p>
+
+        <div class="form-group">
+          <label>Új jelszó (min. 6 karakter)</label>
+          <input type="password" [(ngModel)]="ujJelszo" name="ujJelszo" placeholder="••••••••">
+        </div>
+
+        <div class="form-group" *ngIf="ujJelszo">
+          <label>Új jelszó megerősítése</label>
+          <input type="password" [(ngModel)]="ujJelszoMegerosites" name="ujJelszoMegerosites" placeholder="••••••••">
+        </div>
+
+        <div class="security-box">
+          <div class="form-group">
+            <label>Jelenlegi jelszó (email- vagy jelszóváltáshoz kötelező)</label>
+            <input type="password" [(ngModel)]="jelenlegiJelszo" name="jelenlegiJelszo" placeholder="Add meg a jelenlegi jelszavad">
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="save-btn" [disabled]="isSaving">
+            {{ isSaving ? 'Mentés...' : '💾 Módosítások mentése' }}
+          </button>
+          <button type="button" class="cancel-btn" (click)="cancelEdit()">Mégse</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

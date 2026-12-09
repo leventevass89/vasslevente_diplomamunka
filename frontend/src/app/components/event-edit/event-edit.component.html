@@ -1,0 +1,138 @@
+<div class="edit-page">
+  <div class="top-nav">
+    <a routerLink="/" class="back-link">← Vissza a rendezvényekhez</a>
+  </div>
+
+  <div class="loading-box" *ngIf="isLoading">Rendezvény adatainak betöltése...</div>
+
+  <div class="error-banner" *ngIf="errorMessage">
+    ⚠️ {{ errorMessage }}
+  </div>
+
+  <div class="edit-card" *ngIf="!isLoading && event">
+    <header>
+      <h1>✏️ Rendezvény szerkesztése</h1>
+      <p class="subtitle">{{ event.nev }}</p>
+    </header>
+
+    <div class="form-group">
+      <label>Rendezvény neve *</label>
+      <input type="text" [(ngModel)]="event.nev" placeholder="Pl. Tavaszi Koncert">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Helyszín *</label>
+        <select [(ngModel)]="editHelyszinId">
+          <option *ngFor="let loc of locations" [value]="loc._id">
+            {{ loc.nev }} (max. {{ loc.kapacitas }} fő)
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Állapot *</label>
+        <select [(ngModel)]="event.allapot">
+          <option value="AKTIV">AKTIV</option>
+          <option value="INAKTIV">INAKTIV</option>
+          <option value="LEZART">LEZART</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Kezdés időpontja *</label>
+        <input type="datetime-local" [(ngModel)]="editKezdes">
+      </div>
+
+      <div class="form-group">
+        <label>Befejezés időpontja *</label>
+        <input type="datetime-local" [(ngModel)]="editBefejezes">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Leírás *</label>
+      <textarea [(ngModel)]="event.leiras" rows="4"></textarea>
+    </div>
+
+    <!-- BORÍTÓKÉP CSERÉJE / TÖRLÉSE -->
+    <div class="form-group">
+      <label>Borítókép (opcionális, max. 5 MB – JPG, PNG, WEBP)</label>
+      <input
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif"
+        (change)="onFileSelected($event)"
+      >
+      <div *ngIf="displayedCoverUrl" class="cover-preview-box">
+        <img
+          [src]="displayedCoverUrl"
+          alt="Borítókép előnézet"
+        >
+        <button
+          type="button"
+          class="remove-cover-btn"
+          (click)="clearCoverImage()"
+        >
+          ✖ Borítókép eltávolítása
+        </button>
+      </div>
+    </div>
+
+    <!-- TÁRSSZERVEZŐK HOZZÁRENDELÉSE (ACL) - csak fő szervező vagy ADMIN számára -->
+    <div class="acl-box" *ngIf="canManageCoOrganizers()">
+      <h3>👥 Társszervezők hozzárendelése (ACL)</h3>
+      <p class="acl-hint">A kijelölt szervezők szintén szerkeszthetik ezt a rendezvényt:</p>
+
+      <div class="org-list" *ngIf="getSelectableCoOrganizers().length > 0; else noOrgs">
+        <label class="org-checkbox" *ngFor="let org of getSelectableCoOrganizers()">
+          <input
+            type="checkbox"
+            [checked]="isCoOrganizerSelected(org._id)"
+            (change)="toggleCoOrganizer(org._id)"
+          >
+          <span>{{ org.nev }} <small>({{ org.email }})</small></span>
+        </label>
+      </div>
+      <ng-template #noOrgs>
+        <p class="no-orgs-text">Nincs más regisztrált szervező a rendszerben.</p>
+      </ng-template>
+    </div>
+
+    <!-- JEGYTÍPUSOK SZERKESZTÉSE -->
+    <div class="tickets-box">
+      <div class="tickets-header">
+        <h3>🎟️ Jegytípusok kezelése</h3>
+        <button type="button" class="add-jt-btn" (click)="addTicketType()">➕ Új jegytípus</button>
+      </div>
+
+      <div class="jt-labels">
+        <span>Megnevezés</span>
+        <span>Ár (Ft)</span>
+        <span>Össz. db</span>
+        <span></span>
+      </div>
+
+      <div class="jt-row" *ngFor="let jt of event.jegytipusok; let i = index">
+        <input type="text" [(ngModel)]="jt.megnevezes" placeholder="Megnevezés">
+        <input type="number" [(ngModel)]="jt.ar" min="0" placeholder="Ár">
+        <input type="number" [(ngModel)]="jt.darabszam" min="1" placeholder="Össz db">
+        <button
+          type="button"
+          class="del-jt-btn"
+          (click)="removeTicketType(i)"
+          *ngIf="event.jegytipusok.length > 1"
+          title="Típus törlése"
+        >✖</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="save-btn" [disabled]="isSaving" (click)="saveChanges()">
+        {{ isSaving ? 'Mentés folyamatban...' : '💾 Módosítások mentése' }}
+      </button>
+      <a routerLink="/" class="cancel-btn">Mégse</a>
+    </div>
+  </div>
+</div>

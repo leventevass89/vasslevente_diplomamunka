@@ -1,0 +1,136 @@
+<div class="tickets-page">
+  <!-- HERO SZEKCIÓ -->
+  <section class="hero-section">
+    <div class="hero-watermark" aria-hidden="true">BELÉPŐK</div>
+    <h1>Saját Jegyeim és Számláim</h1>
+    <p class="hero-subtitle" *ngIf="userService.currentUserValue as user">
+      👤 <strong>{{ user.nev }}</strong> <span class="email-pill">{{ user.email }}</span>
+    </p>
+
+    <div class="tab-buttons">
+      <button
+        type="button"
+        [class.active]="activeTab === 'tickets'"
+        (click)="activeTab = 'tickets'"
+      >
+        🎟️ Jegyeim ({{ tickets.length }})
+      </button>
+      <button
+        type="button"
+        [class.active]="activeTab === 'invoices'"
+        (click)="activeTab = 'invoices'"
+      >
+        🧾 Számláim ({{ invoices.length }})
+      </button>
+    </div>
+  </section>
+
+  <div class="tickets-container">
+    <div class="error-box" *ngIf="errorMessage">
+      ⚠️ {{ errorMessage }}
+    </div>
+
+    <!-- 1. FÜL: JEGYEIM -->
+    <ng-container *ngIf="activeTab === 'tickets'">
+      <div *ngIf="isLoading" class="no-tickets">
+        <p>Jegyek betöltése folyamatban...</p>
+      </div>
+
+      <div *ngIf="!isLoading && tickets.length === 0" class="no-tickets">
+        <p>Még nincs megvásárolt jegyed.</p>
+        <a routerLink="/" class="browse-link">Böngéssz a rendezvények között →</a>
+      </div>
+
+      <div class="ticket-card" *ngFor="let ticket of tickets">
+        <div class="ticket-header">
+          <span class="ticket-id">{{ ticket.egyediAzon }}</span>
+          <span class="badge" [ngClass]="ticket.allapot.toLowerCase()">{{ ticket.allapot }}</span>
+        </div>
+
+        <div class="ticket-body">
+          <div class="seat-info">
+            <h3>{{ ticket.rendezvenyId?.nev || 'Rendezvény belépő' }}</h3>
+
+            <p *ngIf="ticket.rendezvenyId?.helyszinId" class="loc-line">
+              📍 <strong>{{ ticket.rendezvenyId.helyszinId.nev }}</strong> ({{ ticket.rendezvenyId.helyszinId.cim }})
+            </p>
+            <p *ngIf="ticket.rendezvenyId?.kezdes">
+              🗓️ <strong>Időpont:</strong> {{ ticket.rendezvenyId.kezdes | date:'yyyy.MM.dd HH:mm' }}
+            </p>
+
+            <div class="seat-badge-row">
+              <ng-container *ngIf="ticket.helyAdatai?.sor > 0; else standingSeat">
+                <span class="seat-pill">Szektor: <strong>{{ ticket.helyAdatai.szektor }}</strong></span>
+                <span class="seat-pill"><strong>{{ ticket.helyAdatai.sor }}.</strong> sor / <strong>{{ ticket.helyAdatai.szek }}.</strong> szék</span>
+              </ng-container>
+              <ng-template #standingSeat>
+                <span class="seat-pill">{{ ticket.helyAdatai?.szektor || 'Állóhely / Szabad helyválasztás' }}</span>
+              </ng-template>
+            </div>
+
+            <p class="date"><small>Vásárolva: {{ ticket.createdAt | date:'yyyy.MM.dd HH:mm' }}</small></p>
+          </div>
+
+          <div class="qr-placeholder" (click)="openQrModal(ticket)" title="Kattints a nagyításhoz">
+            <div class="qr-box">
+              <img [src]="getQrCodeImageUrl(ticket.qrKodAdat)" alt="Belépő QR-kód">
+            </div>
+            <small>🔍 Nagyítás</small>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- 2. FÜL: SZÁMLÁIM -->
+    <ng-container *ngIf="activeTab === 'invoices'">
+      <div *ngIf="invoices.length === 0" class="no-tickets">
+        <p>Még nincs kiállított számlád.</p>
+      </div>
+
+      <div class="invoice-card" *ngFor="let inv of invoices">
+        <div class="invoice-top">
+          <div>
+            <span class="inv-id">🧾 {{ inv.szamlaszam }}</span>
+            <span class="inv-date">Kelte: {{ inv.kelt | date:'yyyy.MM.dd HH:mm' }}</span>
+          </div>
+          <span class="inv-total">{{ inv.vegosszeg | currency:'HUF':'symbol':'1.0-0' }}</span>
+        </div>
+
+        <div class="invoice-items">
+          <div class="inv-item-row" *ngFor="let item of inv.szamlatetelek">
+            <div>
+              <strong>{{ item.megnevezes }}</strong>
+              <span class="unit-info">({{ item.mennyiseg }} db × {{ item.bruttoEgysegar | currency:'HUF':'symbol':'1.0-0' }})</span>
+              <div class="inv-ticket-codes" *ngIf="item.jegyIdk?.length">
+                Jegyek: <span *ngFor="let j of item.jegyIdk" class="code-pill">{{ j.egyediAzon || j }}</span>
+              </div>
+            </div>
+            <strong class="item-sum">{{ item.bruttoOsszeg | currency:'HUF':'symbol':'1.0-0' }}</strong>
+          </div>
+        </div>
+
+        <div class="invoice-actions">
+          <button type="button" class="download-btn" (click)="downloadInvoiceTxt(inv)">
+            ⬇️ Bizonylat letöltése (.txt)
+          </button>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <!-- QR NAGYÍTÓ MODÁLIS ABLAK -->
+  <div class="qr-modal-backdrop" *ngIf="selectedTicketForQr" (click)="closeQrModal()">
+    <div class="qr-modal" (click)="$event.stopPropagation()">
+      <button type="button" class="close-btn" (click)="closeQrModal()">✖</button>
+      <h3>{{ selectedTicketForQr.rendezvenyId?.nev }}</h3>
+      <div class="modal-qr-frame">
+        <img [src]="getQrCodeImageUrl(selectedTicketForQr.qrKodAdat)" alt="QR Kód">
+      </div>
+      <p class="modal-code">{{ selectedTicketForQr.egyediAzon }}</p>
+      <p *ngIf="selectedTicketForQr.helyAdatai?.sor > 0" class="modal-seat">
+        {{ selectedTicketForQr.helyAdatai.szektor }} szektor, {{ selectedTicketForQr.helyAdatai.sor }}. sor, {{ selectedTicketForQr.helyAdatai.szek }}. szék
+      </p>
+      <small>{{ selectedTicketForQr.qrKodAdat }}</small>
+    </div>
+  </div>
+</div>

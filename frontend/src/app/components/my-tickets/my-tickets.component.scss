@@ -1,0 +1,493 @@
+.tickets-page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem 1.5rem;
+}
+
+/* HERO SZEKCIÓ */
+.hero-section {
+  position: relative;
+  text-align: center;
+  padding: 3rem 1rem 2.25rem 1rem;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+
+  .hero-watermark {
+    position: absolute;
+    top: 0.3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: clamp(3.8rem, 11vw, 8rem);
+    font-weight: 900;
+    letter-spacing: 6px;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.12);
+    user-select: none;
+    pointer-events: none;
+    line-height: 1;
+    z-index: 0;
+    white-space: nowrap;
+  }
+
+  h1 {
+    position: relative;
+    z-index: 1;
+    margin: 1.25rem 0 0.75rem 0;
+    font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.5px;
+  }
+
+  .hero-subtitle {
+    position: relative;
+    z-index: 1;
+    margin: 0 0 1.75rem 0;
+    font-size: 0.95rem;
+    color: #cbd5e1;
+
+    strong {
+      color: #ffffff;
+    }
+
+    .email-pill {
+      display: inline-block;
+      margin-left: 0.4rem;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #38bdf8;
+      padding: 0.15rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+  }
+
+  .tab-buttons {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    gap: 0.65rem;
+    background: rgba(15, 23, 42, 0.55);
+    padding: 0.45rem;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+
+    button {
+      padding: 0.65rem 1.35rem;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover:not(.active) {
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      &.active {
+        background: #f5c518;
+        color: #111827;
+        box-shadow: 0 4px 14px rgba(245, 197, 24, 0.3);
+      }
+    }
+  }
+}
+
+.tickets-container {
+  max-width: 840px;
+  margin: 0 auto;
+
+  .error-box {
+    background: rgba(220, 38, 38, 0.18);
+    border: 1px solid rgba(248, 113, 113, 0.45);
+    color: #fca5a5;
+    padding: 0.85rem 1.1rem;
+    border-radius: 12px;
+    margin-bottom: 1.25rem;
+    font-weight: 600;
+  }
+
+  .no-tickets {
+    background: rgba(29, 43, 56, 0.75);
+    border: 1px dashed rgba(255, 255, 255, 0.18);
+    padding: 3rem 1.5rem;
+    border-radius: 16px;
+    text-align: center;
+    color: #94a3b8;
+
+    p {
+      margin: 0 0 0.75rem 0;
+      font-size: 1rem;
+    }
+
+    .browse-link {
+      display: inline-block;
+      margin-top: 0.35rem;
+      background: #f5c518;
+      color: #111827;
+      padding: 0.6rem 1.2rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: background 0.2s;
+
+      &:hover {
+        background: #ffd43b;
+      }
+    }
+  }
+
+  /* VIP BELÉPŐJEGY KÁRTYA */
+  .ticket-card {
+    position: relative;
+    background: rgba(29, 43, 56, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-left: 5px solid #f5c518;
+    border-radius: 16px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      border-color: rgba(245, 197, 24, 0.45);
+    }
+
+    .ticket-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.14);
+      padding-bottom: 0.85rem;
+
+      .ticket-id {
+        font-family: monospace;
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: #f5c518;
+        letter-spacing: 1.2px;
+      }
+
+      .badge {
+        padding: 0.28rem 0.75rem;
+        border-radius: 8px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.6px;
+
+        &.ervenyes {
+          background: rgba(22, 163, 74, 0.22);
+          color: #4ade80;
+          border: 1px solid rgba(74, 222, 128, 0.35);
+        }
+        &.felhasznalt {
+          background: rgba(148, 163, 184, 0.16);
+          color: #cbd5e1;
+          border: 1px solid rgba(148, 163, 184, 0.3);
+        }
+        &.torolt {
+          background: rgba(220, 38, 38, 0.22);
+          color: #f87171;
+          border: 1px solid rgba(248, 113, 113, 0.35);
+        }
+      }
+    }
+
+    .ticket-body {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.25rem;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+
+      .seat-info {
+        flex: 1;
+
+        h3 {
+          margin: 0 0 0.55rem 0;
+          color: #ffffff;
+          font-size: 1.25rem;
+          font-weight: 800;
+        }
+
+        p {
+          margin: 0.3rem 0;
+          color: #cbd5e1;
+          font-size: 0.9rem;
+
+          &.loc-line strong {
+            color: #38bdf8;
+          }
+        }
+
+        .seat-badge-row {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.5rem;
+          margin-top: 0.75rem;
+
+          .seat-pill {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: #e2e8f0;
+            padding: 0.35rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.84rem;
+
+            strong {
+              color: #38bdf8;
+            }
+          }
+        }
+
+        .date {
+          margin-top: 0.75rem;
+          color: #64748b;
+        }
+      }
+
+      .qr-placeholder {
+        text-align: center;
+        flex-shrink: 0;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+
+        &:hover {
+          transform: scale(1.04);
+        }
+
+        .qr-box {
+          width: 102px;
+          height: 102px;
+          background: #ffffff;
+          border: 2px solid #f5c518;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 10px;
+          padding: 5px;
+          box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+
+          img {
+            width: 100%;
+            height: 100%;
+            display: block;
+          }
+        }
+
+        small {
+          display: block;
+          margin-top: 0.4rem;
+          color: #38bdf8;
+          font-size: 0.75rem;
+          font-weight: 700;
+        }
+      }
+    }
+  }
+
+  /* SZÁMLA KÁRTYA */
+  .invoice-card {
+    background: rgba(29, 43, 56, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.35rem;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.3);
+
+    .invoice-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 0.85rem;
+      margin-bottom: 1rem;
+
+      .inv-id {
+        font-family: monospace;
+        font-weight: 800;
+        font-size: 1rem;
+        color: #38bdf8;
+        margin-right: 0.85rem;
+      }
+
+      .inv-date {
+        font-size: 0.84rem;
+        color: #94a3b8;
+      }
+
+      .inv-total {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #f5c518;
+      }
+    }
+
+    .invoice-items {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+
+      .inv-item-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        font-size: 0.92rem;
+        color: #f8fafc;
+
+        .unit-info {
+          color: #94a3b8;
+          font-size: 0.84rem;
+          margin-left: 0.35rem;
+        }
+
+        .item-sum {
+          color: #e2e8f0;
+          white-space: nowrap;
+        }
+
+        .inv-ticket-codes {
+          margin-top: 0.35rem;
+          font-size: 0.8rem;
+          color: #94a3b8;
+
+          .code-pill {
+            display: inline-block;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            font-family: monospace;
+            padding: 0.15rem 0.5rem;
+            border-radius: 6px;
+            margin-left: 0.3rem;
+            color: #f5c518;
+          }
+        }
+      }
+    }
+
+    .invoice-actions {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+
+      .download-btn {
+        background: rgba(56, 189, 248, 0.14);
+        color: #38bdf8;
+        border: 1px solid rgba(56, 189, 248, 0.4);
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 0.84rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover {
+          background: #38bdf8;
+          color: #0f172a;
+        }
+      }
+    }
+  }
+
+  /* QR NAGYÍTÓ MODÁL */
+  .qr-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 16, 24, 0.82);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1100;
+    padding: 1rem;
+
+    .qr-modal {
+      background: #1d2b38;
+      border: 1px solid rgba(245, 197, 24, 0.4);
+      border-radius: 18px;
+      padding: 2rem;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+
+      .close-btn {
+        position: absolute;
+        top: 0.85rem;
+        right: 0.85rem;
+        background: rgba(255, 255, 255, 0.08);
+        color: #e2e8f0;
+        border: none;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        cursor: pointer;
+        font-weight: bold;
+
+        &:hover {
+          background: #dc2626;
+          color: #ffffff;
+        }
+      }
+
+      h3 {
+        margin: 0 0 1.15rem 0;
+        color: #ffffff;
+        font-size: 1.2rem;
+      }
+
+      .modal-qr-frame {
+        display: inline-block;
+        background: #ffffff;
+        padding: 10px;
+        border-radius: 12px;
+        border: 3px solid #f5c518;
+
+        img {
+          width: 190px;
+          height: 190px;
+          display: block;
+        }
+      }
+
+      .modal-code {
+        font-family: monospace;
+        font-weight: 800;
+        font-size: 1.15rem;
+        color: #f5c518;
+        margin: 0.9rem 0 0.3rem 0;
+      }
+
+      .modal-seat {
+        margin: 0.25rem 0;
+        color: #38bdf8;
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+
+      small {
+        display: block;
+        margin-top: 0.75rem;
+        color: #64748b;
+        font-size: 0.7rem;
+        word-break: break-all;
+      }
+    }
+  }
+}

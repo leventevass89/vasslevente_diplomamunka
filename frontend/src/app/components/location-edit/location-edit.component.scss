@@ -1,0 +1,362 @@
+.edit-page {
+  max-width: 900px;
+  margin: 1.5rem auto 3.5rem auto;
+  padding: 0 1.25rem;
+
+  .top-nav {
+    margin-bottom: 1.25rem;
+
+    .back-link {
+      color: #38bdf8;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: color 0.2s;
+
+      &:hover {
+        color: #7dd3fc;
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .loading-box {
+    padding: 2.25rem;
+    background: rgba(29, 43, 56, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    text-align: center;
+    color: #cbd5e1;
+  }
+
+  .error-banner {
+    background: rgba(220, 38, 38, 0.18);
+    color: #fca5a5;
+    border: 1px solid rgba(248, 113, 113, 0.45);
+    padding: 0.85rem 1.1rem;
+    border-radius: 10px;
+    margin-bottom: 1.25rem;
+    font-weight: 600;
+  }
+
+  .edit-card {
+    background: rgba(29, 43, 56, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    padding: 2rem;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+
+    header {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 1.1rem;
+      margin-bottom: 1.5rem;
+
+      h1 {
+        margin: 0 0 0.3rem 0;
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: #ffffff;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: #f5c518;
+        font-weight: 700;
+        font-size: 0.95rem;
+      }
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1.5fr 0.8fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+
+      @media (max-width: 680px) {
+        grid-template-columns: 1fr;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+
+        label {
+          font-size: 0.84rem;
+          font-weight: 600;
+          color: #cbd5e1;
+        }
+
+        input {
+          padding: 0.62rem 0.78rem;
+          background: rgba(15, 23, 42, 0.72);
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          border-radius: 10px;
+          font-family: inherit;
+          font-size: 0.92rem;
+          color: #ffffff;
+          width: 100%;
+          box-sizing: border-box;
+
+          &:focus {
+            outline: none;
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+          }
+        }
+      }
+    }
+
+    .seats-editor {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+
+      .seats-editor-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 0.9rem;
+
+        h3 {
+          margin: 0;
+          font-size: 0.98rem;
+          color: #f5c518;
+          font-weight: 700;
+        }
+
+        .add-seat-btn {
+          background: rgba(56, 189, 248, 0.16);
+          color: #38bdf8;
+          border: 1px solid rgba(56, 189, 248, 0.4);
+          padding: 0.42rem 0.78rem;
+          border-radius: 8px;
+          font-family: inherit;
+          font-size: 0.82rem;
+          font-weight: 700;
+          cursor: pointer;
+
+          &:hover {
+            background: #38bdf8;
+            color: #0f172a;
+          }
+        }
+      }
+
+      .bulk-generator {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+        background: rgba(56, 189, 248, 0.06);
+        border: 1px dashed rgba(56, 189, 248, 0.35);
+        padding: 0.75rem;
+        border-radius: 10px;
+        margin-bottom: 0.95rem;
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: #cbd5e1;
+
+        input {
+          width: 95px;
+          padding: 0.45rem 0.55rem;
+          background: rgba(15, 23, 42, 0.75);
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          border-radius: 8px;
+          font-family: inherit;
+          font-size: 0.85rem;
+          color: #ffffff;
+        }
+
+        .bulk-btn {
+          background: rgba(56, 189, 248, 0.18);
+          color: #38bdf8;
+          border: 1px solid rgba(56, 189, 248, 0.45);
+          padding: 0.48rem 0.85rem;
+          border-radius: 8px;
+          font-family: inherit;
+          font-size: 0.82rem;
+          font-weight: 700;
+          cursor: pointer;
+
+          &:hover {
+            background: #38bdf8;
+            color: #0f172a;
+          }
+        }
+      }
+
+      .seats-edit-list {
+        max-height: 280px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+
+        .seat-edit-row {
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 0.75rem;
+          background: rgba(15, 23, 42, 0.65);
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          padding: 0.5rem 0.75rem;
+          border-radius: 8px;
+          font-size: 0.85rem;
+
+          .seat-index {
+            font-family: monospace;
+            font-weight: 700;
+            color: #94a3b8;
+            min-width: 34px;
+          }
+
+          label {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            color: #cbd5e1;
+          }
+
+          input {
+            width: 68px;
+            padding: 0.32rem 0.45rem;
+            background: #131d27;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: #ffffff;
+          }
+
+          .remove-seat-btn {
+            margin-left: auto;
+            background: rgba(220, 38, 38, 0.18);
+            color: #f87171;
+            border: 1px solid rgba(248, 113, 113, 0.35);
+            border-radius: 6px;
+            padding: 0.25rem 0.55rem;
+            cursor: pointer;
+            font-weight: bold;
+
+            &:hover {
+              background: #dc2626;
+              color: #ffffff;
+            }
+          }
+        }
+      }
+
+      .no-seats-hint {
+        margin: 0.5rem 0 0 0;
+        font-size: 0.85rem;
+        color: #94a3b8;
+        font-style: italic;
+      }
+    }
+
+    .preview-box {
+      background: rgba(15, 23, 42, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 1.15rem;
+      margin-bottom: 1.5rem;
+
+      h3 {
+        margin: 0 0 0.8rem 0;
+        font-size: 0.95rem;
+        color: #e2e8f0;
+        font-weight: 700;
+      }
+
+      .stage {
+        background: linear-gradient(90deg, rgba(56, 189, 248, 0.15), rgba(245, 197, 24, 0.22), rgba(56, 189, 248, 0.15));
+        border: 1px solid rgba(245, 197, 24, 0.45);
+        color: #f5c518;
+        text-align: center;
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 3.5px;
+        padding: 0.4rem;
+        border-radius: 8px;
+        margin-bottom: 0.9rem;
+      }
+
+      .seats-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        justify-content: center;
+
+        .seat-chip {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          min-width: 60px;
+          padding: 0.38rem 0.48rem;
+          background: rgba(29, 43, 56, 0.95);
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          border-radius: 7px;
+
+          .sector {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #38bdf8;
+          }
+          .seat-num {
+            font-size: 0.68rem;
+            color: #94a3b8;
+          }
+        }
+      }
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+
+      .save-btn {
+        padding: 0.75rem 1.45rem;
+        background: #f5c518;
+        color: #111827;
+        border: none;
+        border-radius: 10px;
+        font-family: inherit;
+        font-weight: 800;
+        font-size: 0.92rem;
+        cursor: pointer;
+        box-shadow: 0 4px 14px rgba(245, 197, 24, 0.25);
+        transition: all 0.2s;
+
+        &:hover:not(:disabled) {
+          background: #ffd43b;
+          transform: translateY(-1px);
+        }
+        &:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+      }
+
+      .cancel-btn {
+        padding: 0.75rem 1.25rem;
+        background: rgba(255, 255, 255, 0.08);
+        color: #e2e8f0;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.92rem;
+        text-decoration: none;
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.14);
+        }
+      }
+    }
+  }
+}

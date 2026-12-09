@@ -1,0 +1,108 @@
+<div class="add-location-page">
+  <section class="hero-section">
+    <div class="hero-watermark" aria-hidden="true">HELYSZÍN</div>
+    <h1>Új Helyszín és Ülésterv</h1>
+    <p class="hero-subtitle">Rendezvényhelyszín alapadatainak rögzítése és szektoronkénti ülésterv generálása</p>
+  </section>
+
+  <div class="form-container">
+    <div class="form-card">
+      <form (ngSubmit)="onSubmit()">
+        <!-- Törzsadatok -->
+        <div class="section-card">
+          <h3 class="section-title">📍 Helyszín Alapadatok</h3>
+
+          <div class="form-group">
+            <label>Helyszín Neve *</label>
+            <input type="text" [(ngModel)]="nev" name="nev" required placeholder="pl. Papp László Budapest Sportaréna">
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Cím *</label>
+              <input type="text" [(ngModel)]="cim" name="cim" required placeholder="pl. 1143 Budapest, Stefánia út 2.">
+            </div>
+
+            <div class="form-group">
+              <label>Névleges Kapacitás (fő) *</label>
+              <input type="number" [(ngModel)]="kapacitas" name="kapacitas" required placeholder="12500">
+            </div>
+          </div>
+        </div>
+
+        <!-- Batch Szék Generátor -->
+        <div class="section-card generator-section">
+          <h3 class="section-title">⚡ Ülésszektor Generálás (Batch Generator)</h3>
+
+          <div class="gen-grid">
+            <div class="gen-field">
+              <label>Szektor megnevezése</label>
+              <input type="text" [(ngModel)]="genSzektor" name="genSzektor" placeholder="A1">
+            </div>
+
+            <div class="gen-field">
+              <label>Sorok (tól - ig)</label>
+              <div class="range">
+                <input type="number" [(ngModel)]="genSorKezdo" name="genSorKezdo">
+                <span class="range-separator">-</span>
+                <input type="number" [(ngModel)]="genSorVeg" name="genSorVeg">
+              </div>
+            </div>
+
+            <div class="gen-field">
+              <label>Székek / sor (tól - ig)</label>
+              <div class="range">
+                <input type="number" [(ngModel)]="genSzekKezdo" name="genSzekKezdo">
+                <span class="range-separator">-</span>
+                <input type="number" [(ngModel)]="genSzekVeg" name="genSzekVeg">
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="gen-btn" (click)="generateSeats()">⚡ Székek Generálása</button>
+        </div>
+
+        <!-- Konfigurált Helyek Listája -->
+        <div class="section-card seats-preview" *ngIf="helyek.length > 0">
+          <div class="seats-header">
+            <h4>Konfigurált ülések száma: <span>{{ helyek.length }} db</span></h4>
+            <button type="button" class="clear-btn" (click)="clearSeats()">Összes törlése</button>
+          </div>
+
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Szektor</th>
+                  <th>Sor</th>
+                  <th>Szék</th>
+                  <th class="text-center">Művelet</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let h of helyek; let i = index">
+                  <td>{{ i + 1 }}</td>
+                  <td><span class="badge">{{ h.szektor }}</span></td>
+                  <td>{{ h.sor }}. sor</td>
+                  <td>{{ h.szek }}. szék</td>
+                  <td class="text-center">
+                    <button type="button" class="remove-btn" (click)="removeHely(i)" title="Eltávolítás">✕</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Hibaüzenet -->
+        <div class="error-msg-box" *ngIf="errorMessage">
+          ⚠️ {{ errorMessage }}
+        </div>
+
+        <!-- Mentés Gomb -->
+        <button type="submit" class="submit-btn">💾 Helyszín Mentése</button>
+      </form>
+    </div>
+  </div>
+</div>

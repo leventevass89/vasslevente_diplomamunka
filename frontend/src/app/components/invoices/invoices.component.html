@@ -1,0 +1,46 @@
+<div class="invoices-container">
+  <h2>Saját Számláim</h2>
+
+  <div *ngIf="invoices.length === 0" class="no-invoices">
+    <p>Még nincs kiállított számlád.</p>
+  </div>
+
+  <div class="invoice-card" *ngFor="let invoice of invoices">
+    <div class="invoice-header">
+      <div>
+        <span class="invoice-number">{{ invoice.szamlaszam }}</span>
+        <span class="invoice-date">Kelt: {{ invoice.kelt | date:'yyyy.MM.dd' }}</span>
+      </div>
+      <div class="total-amount">
+        {{ invoice.vegosszeg | currency:'HUF':'symbol':'1.0-0' }}
+      </div>
+    </div>
+
+    <div class="invoice-body">
+      <h4>Számlatételek</h4>
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th>Megnevezés</th>
+            <th>Mennyiség</th>
+            <th>Egységár</th>
+            <th>Összeg</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of invoice.szamlatetelek">
+            <td>{{ item.megnevezes }}</td>
+            <td>{{ item.mennyiseg }} db</td>
+            <td>{{ item.bruttoEgysegar | currency:'HUF':'symbol':'1.0-0' }}</td>
+            <td><strong>{{ item.bruttoOsszeg | currency:'HUF':'symbol':'1.0-0' }}</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="invoice-footer">
+      <span>Teljesítés dátuma: {{ invoice.teljesites | date:'yyyy.MM.dd' }}</span>
+      <button class="download-btn">PDF Letöltése (Hamarosan)</button>
+    </div>
+  </div>
+</div>

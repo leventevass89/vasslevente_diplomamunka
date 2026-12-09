@@ -1,0 +1,95 @@
+<div class="arena-page">
+  <!-- HERO SZEKCIÓ (MVM Dome stílusú körvonalazott háttérfelirattal) -->
+  <section class="hero-section">
+    <div class="hero-watermark" aria-hidden="true">ARENA</div>
+    <h1>Események és Programok</h1>
+    <p class="hero-subtitle">
+      Fedezd fel a legújabb koncerteket, sporteseményeket és kulturális programokat. 
+      Válassz ülőhelyet interaktív nézőtér-térképünkön, és váltsd meg jegyedet pillanatok alatt.
+    </p>
+  </section>
+
+  <!-- RENDEZVÉNY KÁRTYÁK -->
+  <section class="events-wrapper">
+    <div class="event-grid">
+      <article class="event-card" *ngFor="let event of events">
+        <!-- Borítókép vagy elegáns alapértelmezett banner -->
+        <div class="card-cover">
+          <img
+            *ngIf="event.boritokepUrl; else defaultCover"
+            [src]="eventService.getCoverImageUrl(event.boritokepUrl)"
+            [alt]="event.nev"
+          >
+          <ng-template #defaultCover>
+            <div class="cover-placeholder">
+              <span>🎫 {{ event.nev }}</span>
+            </div>
+          </ng-template>
+
+          <div class="cover-overlay">
+            <span class="badge" [ngClass]="event.allapot.toLowerCase()">{{ event.allapot }}</span>
+
+            <!-- ABAC + ACL gombok: csak ADMIN, létrehozó vagy kijelölt társszervező látja -->
+            <div class="admin-actions" *ngIf="canManageEvent(event)">
+              <button type="button" class="edit-btn" (click)="goToEdit(event)" title="Rendezvény szerkesztése">
+                ✏️ Szerkesztés
+              </button>
+              <button type="button" class="delete-btn" (click)="deleteEvent(event._id)" title="Rendezvény törlése">
+                🗑️ Törlés
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <p class="location-tag">📍 {{ getLocationName(event.helyszinId) }}</p>
+          <h2>{{ event.nev }}</h2>
+          <p class="description">{{ event.leiras }}</p>
+
+          <div class="meta-pills">
+            <div class="meta-item">
+              <span class="meta-label">Kezdés</span>
+              <span class="meta-val">{{ event.kezdes | date:'yyyy.MM.dd HH:mm' }}</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Befejezés</span>
+              <span class="meta-val">{{ event.befejezes | date:'yyyy.MM.dd HH:mm' }}</span>
+            </div>
+          </div>
+
+          <p *ngIf="event.szervezok && event.szervezok.length > 0" class="co-org-info">
+            👥 <strong>Társszervezők:</strong> {{ event.szervezok.length }} fő hozzárendelve
+          </p>
+
+          <div class="tickets">
+            <h3>Elérhető Jegytípusok</h3>
+            <ul>
+              <li *ngFor="let jegy of event.jegytipusok">
+                <span class="type-name">{{ jegy.megnevezes }}</span>
+                <div class="ticket-right">
+                  <span class="price">{{ jegy.ar | currency:'HUF':'symbol':'1.0-0' }}</span>
+                  <span class="stock">{{ jegy.elerhetoDarabszam }}/{{ jegy.darabszam }} db</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Élénksárga jegyvásárlás gomb -->
+          <button
+            type="button"
+            class="buy-btn"
+            [disabled]="event.allapot !== 'AKTIV' || isOwnOrCoOrganizedEvent(event)"
+            (click)="goToBooking(event)"
+          >
+            <ng-container *ngIf="isOwnOrCoOrganizedEvent(event); else normalBuyLabel">
+              🚫 Saját rendezvényre nem váltható jegy
+            </ng-container>
+            <ng-template #normalBuyLabel>
+              {{ event.allapot === 'AKTIV' ? 'Jegyek vásárlása' : 'Jegyértékesítés lezárva' }}
+            </ng-template>
+          </button>
+        </div>
+      </article>
+    </div>
+  </section>
+</div>

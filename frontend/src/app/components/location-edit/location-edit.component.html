@@ -1,0 +1,101 @@
+<div class="edit-page">
+  <div class="top-nav">
+    <a routerLink="/helyszin" class="back-link">← Vissza a helyszínekhez</a>
+  </div>
+
+  <div class="loading-box" *ngIf="isLoading">Helyszín adatainak betöltése...</div>
+
+  <div class="error-banner" *ngIf="errorMessage">
+    ⚠️ {{ errorMessage }}
+  </div>
+
+  <div class="edit-card" *ngIf="!isLoading && location">
+    <header>
+      <h1>✏️ Helyszín és ülőhelyek módosítása</h1>
+      <p class="subtitle">{{ location.nev }}</p>
+    </header>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Helyszín neve *</label>
+        <input type="text" [(ngModel)]="location.nev" placeholder="Helyszín neve">
+      </div>
+
+      <div class="form-group">
+        <label>Cím *</label>
+        <input type="text" [(ngModel)]="location.cim" placeholder="Cím">
+      </div>
+
+      <div class="form-group">
+        <label>Kapacitás (fő) *</label>
+        <input type="number" [(ngModel)]="location.kapacitas" min="1">
+      </div>
+    </div>
+
+    <!-- SZÉKEK SZERKESZTŐ SZEKCIÓ -->
+    <div class="seats-editor">
+      <div class="seats-editor-header">
+        <h3>
+          💺 Konfigurált székek ({{ location.helyek.length }} / {{ location.kapacitas }} fő)
+        </h3>
+        <button type="button" class="add-seat-btn" (click)="addSingleSeat()">
+          ➕ +1 Egyedi szék
+        </button>
+      </div>
+
+      <!-- Gyors sor-generátor -->
+      <div class="bulk-generator">
+        <span>Gyors sor-generálás:</span>
+        <input type="text" [(ngModel)]="bulkSector" placeholder="Szektor (pl. A)" maxlength="10">
+        <input type="number" [(ngModel)]="bulkRow" min="1" placeholder="Sor">
+        <input type="number" [(ngModel)]="bulkSeatsCount" min="1" max="100" placeholder="Db szék">
+        <button type="button" class="bulk-btn" (click)="generateRowSeats()">⚡ Sor létrehozása</button>
+      </div>
+
+      <!-- Székek egyedi szerkesztése -->
+      <div class="seats-edit-list" *ngIf="location.helyek.length > 0">
+        <div class="seat-edit-row" *ngFor="let seat of location.helyek; let i = index">
+          <span class="seat-index">#{{ i + 1 }}</span>
+          <label>
+            Szektor:
+            <input type="text" [(ngModel)]="seat.szektor" placeholder="A">
+          </label>
+          <label>
+            Sor:
+            <input type="number" [(ngModel)]="seat.sor" min="1">
+          </label>
+          <label>
+            Szék:
+            <input type="number" [(ngModel)]="seat.szek" min="1">
+          </label>
+          <button type="button" class="remove-seat-btn" (click)="removeSeat(i)" title="Szék törlése">
+            ✖
+          </button>
+        </div>
+      </div>
+
+      <p class="no-seats-hint" *ngIf="location.helyek.length === 0">
+        Még nincs konfigurált ülőhely. Adj hozzá egyedi széket vagy generálj egy teljes sort!
+      </p>
+    </div>
+
+    <!-- ÉLŐ ÜLÉSTERV ELŐNÉZET -->
+    <div class="preview-box" *ngIf="location.helyek.length > 0">
+      <h3>Élő ülésterv előnézet</h3>
+      <div class="stage">SZÍNPAD</div>
+      <div class="seats-grid">
+        <div class="seat-chip" *ngFor="let seat of location.helyek">
+          <span class="sector">{{ seat.szektor }}</span>
+          <span class="seat-num">S{{ seat.sor }}/SZ{{ seat.szek }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="save-btn" [disabled]="isSaving" (click)="saveChanges()">
+        {{ isSaving ? 'Mentés folyamatban...' : '💾 Módosítások mentése' }}
+      </button>
+      <a routerLink="/helyszin" class="cancel-btn">Mégse</a>
+    </div>
+  </div>
+</div>
