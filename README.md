@@ -59,15 +59,42 @@ docker compose down
 * **Backend API:** `http://localhost:3000`
 * **Adatbázis (`diplomamunka`):** `mongodb://localhost:27017/diplomamunka`
 
+
+## Mintaadatok inicializálása (Database seeding)
+
+Tiszta környezetből történő első indításkor az alkalmazás üres MongoDB-adatbázissal indul. A reprodukálhatóság érdekében a projekt tartalmaz egy seed scriptet (`backend/src/seed.ts`), amely létrehozza a rendszer kipróbálásához szükséges mintaadatokat.
+
+A Docker Compose indítása után Git Bash terminálban futtatandó:
+
+```bash
+read -s -p "Tesztjelszo: " SEED_PASSWORD
+echo
+docker compose exec -e SEED_PASSWORD="$SEED_PASSWORD" backend npm run seed
+unset SEED_PASSWORD
+```
+
+A futtatás során meg kell adni egy saját tesztjelszót.
+
+A szkript az alábbi mintaadatokat hozza létre:
+
+- 3 tesztfelhasználó különböző szerepkörökkel.
+- 1 mintahelyszín 100 ülőhellyel.
+- 3 aktív rendezvény.
+- Rendezvényenként 100 elérhető jegy.
+
+A szkript ismételt, egymást követő futtatása nem duplikálja a mintaadatokat, és nem törli a meglévő rekordokat. A jelszavak bcrypt segítségével hashelve kerülnek az adatbázisba.
+
+A seed script kizárólag helyi demonstrációs és tesztkörnyezethez használható.
+
 ## Tesztfiókok
 
 A rendszer kipróbálásához az alábbi demonstrációs fiókok használhatók, amennyiben azok már léteznek a helyi adatbázisban. Üres adatbázis esetén a felületen új felhasználó regisztrálható. A felsorolt fiókok automatikus létrehozása tiszta indításkor nincs igazolva. Ezeket a jelszavakat éles környezetben nem szabad használni.
 
 | Szerepkör | E-mail-cím | Jelszó |
 | :--- | :--- | :--- |
-| Felhasználó | `teszt.elek@gmail.com` | `TesztElek2005` |
-| Rendezvényszervező | `rendezveny.robert@gmail.com` | `Rendezveny3456` |
-| Admin | `admin@test.com` | `Admin12345` |
+| Felhasználó | `teszt.elek@gmail.com` | `Seed futtatásakor megadott jelszó` |
+| Rendezvényszervező | `rendezveny.robert@gmail.com` | `Seed futtatásakor megadott jelszó` |
+| Admin | `admin@test.com` | `Seed futtatásakor megadott jelszó` |
 
 ## Folyamatok, megfigyelhetőség és DevOps-dokumentáció
 
