@@ -64,6 +64,8 @@ docker compose down
 
 Tiszta környezetből történő első indításkor az alkalmazás üres MongoDB-adatbázissal indul. A reprodukálhatóság érdekében a projekt tartalmaz egy seed scriptet (`backend/src/seed.ts`), amely létrehozza a rendszer kipróbálásához szükséges mintaadatokat.
 
+**Fontos:** A seed script nem fut le automatikusan a Docker Compose indításakor, ezért a mintaadatok létrehozásához manuálisan kell futtatni az alábbi parancsokat.
+
 A Docker Compose indítása után Git Bash terminálban futtatandó:
 
 ```bash
@@ -88,7 +90,7 @@ A seed script kizárólag helyi demonstrációs és tesztkörnyezethez használh
 
 ## Tesztfiókok
 
-A rendszer kipróbálásához az alábbi demonstrációs fiókok használhatók, amennyiben azok már léteznek a helyi adatbázisban. Üres adatbázis esetén a felületen új felhasználó regisztrálható. A felsorolt fiókok automatikus létrehozása tiszta indításkor nincs igazolva. Ezeket a jelszavakat éles környezetben nem szabad használni.
+A seed script sikeres futtatása után az alábbi demonstrációs fiókok használhatók. A három újonnan létrehozott fiók jelszava a seed futtatásakor megadott tesztjelszó. A már létező fiókok jelszavát a szkript nem módosítja. A tesztjelszót éles környezetben nem szabad használni.
 
 | Szerepkör | E-mail-cím | Jelszó |
 | :--- | :--- | :--- |
