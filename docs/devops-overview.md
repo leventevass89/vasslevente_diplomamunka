@@ -20,3 +20,17 @@
 ## CD / GitOps es kiadasi allapot
 - Deklarativ kivant allapot: a deploy/release-state.yaml rogziti a kivant verzio-allapotot (1.0.0), a szolgaltatasok image-eit, a health/metrics vegpontokat es a rollback-strategiat.
 - Automatizalt kiadasi csomag: a main agra erkezo sikeres CI-futas utan a workflow elkesziti a release-bundle-1.0.0 artifactot a deploy/release-state.yaml es a felpitett 1.0.0-s image-ekkel.
+
+## Git-előzmények biztonsági ellenőrzése
+
+A repository Git-előzményeinek titokellenőrzését a Gitleaks eszközzel, Docker-konténerben végeztem el.
+
+- Átvizsgált commitok száma: 9.
+- Átvizsgált adatmennyiség: 959,74 KB.
+- Találatok száma: 1.
+- Manuálisan azonosított téves riasztások száma: 1.
+- Azonosított valódi hozzáférési titkok száma: 0.
+
+A Gitleaks az `.env.example` fájlban található `JWT_SECRET` konfigurációs mintaértéket jelölte meg. A korábbi fájlverziót a `git show` paranccsal manuálisan ellenőriztem, amely igazolta, hogy a találat konfigurációs helyőrző.
+
+Az ellenőrzés során valódi hozzáférési titkot nem azonosítottam.
