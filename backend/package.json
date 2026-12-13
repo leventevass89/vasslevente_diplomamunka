@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "tsx --test src/smoke.test.ts",
+    "test": "tsx --test --test-force-exit src/smoke.test.ts",
     "dev": "tsx watch src/server.ts",
     "build": "tsc"
   },
