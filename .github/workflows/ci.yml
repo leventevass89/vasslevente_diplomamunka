@@ -71,3 +71,17 @@ jobs:
           path: |
             sbom-backend.cdx.json
             sbom-frontend.cdx.json
+      - name: Package release bundle on main push
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p release-artifact
+          cp deploy/release-state.yaml release-artifact/release-state.yaml
+          docker save rendezvenykezelo-backend:1.0.0 rendezvenykezelo-frontend:1.0.0 -o release-artifact/rendezvenykezelo-images-1.0.0.tar
+
+      - name: Upload release bundle artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-bundle-1.0.0
+          path: release-artifact/
+          retention-days: 14

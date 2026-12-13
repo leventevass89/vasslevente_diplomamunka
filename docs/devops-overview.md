@@ -9,3 +9,7 @@
 ## CI, biztonsag es SBOM
 - GitHub Actions workflow (.github/workflows/ci.yml): backend es frontend build, npm test fustteszt, Docker image build, Trivy sebezhetosegvizsgalat es CycloneDX SBOM riportok (sbom-backend.cdx.json, sbom-frontend.cdx.json).
 - Verziozas es rollback: APP_VERSION alapu image-cimkezes (1.0.0 <-> 1.0.1), a tesztbizonyitek a docs/rollback-evidence.log fajlban.
+
+## CD / GitOps es kiadasi allapot
+- Deklarativ kivant allapot: a deploy/release-state.yaml rogziti a kivant verzio-allapotot (1.0.0), a szolgaltatasok image-eit, a health/metrics vegpontokat es a rollback-strategiat.
+- Automatizalt kiadasi csomag: a main agra erkezo sikeres CI-futas utan a workflow elkesziti a release-bundle-1.0.0 artifactot a deploy/release-state.yaml es a felpitett 1.0.0-s image-ekkel[cite: 12].

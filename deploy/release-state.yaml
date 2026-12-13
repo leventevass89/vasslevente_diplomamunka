@@ -1,0 +1,27 @@
+apiVersion: devops.diplomamunka.local/v1alpha1
+kind: ReleaseState
+metadata:
+  name: rendezvenykezelo
+  environment: production-like-compose
+spec:
+  desiredVersion: "1.0.0"
+  previousKnownGoodVersion: "1.0.0"
+  composeFile: docker-compose.yml
+  network: arena_net
+  services:
+    backend:
+      image: rendezvenykezelo-backend:1.0.0
+      healthEndpoint: /api/health
+      metricsEndpoint: /metrics
+    frontend:
+      image: rendezvenykezelo-frontend:1.0.0
+      port: 8080
+    mongo:
+      image: mongo:7
+      volume: mongo_data
+    redis:
+      image: redis:7-alpine
+      volume: redis_data
+  rollbackPolicy:
+    strategy: previous-known-good-tag
+    commandTemplate: "APP_VERSION=1.0.0 docker compose up -d --no-deps backend frontend"
